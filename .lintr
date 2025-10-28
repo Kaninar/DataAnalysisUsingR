@@ -1,0 +1,15 @@
+linters: linters_with_defaults(
+    line_length_linter(120),
+    commented_code_linter = NULL,
+    indentation_linter(
+        indent = 4L,
+        hanging_indent_style = "tidy",
+        assignment_as_infix = TRUE
+  ),
+    function_return_linter(),
+    return_linter = NULL,
+    brace_linter(allow_single_line = TRUE),
+    object_name_linter(styles = c("CamelCase", "symbols", "lowercase", "camelCase"), regexes = character()),
+    T_and_F_symbol_linter()
+  )
+encoding: "UTF-8"

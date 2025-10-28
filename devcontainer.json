@@ -1,0 +1,22 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/debian
+{
+	"build": {
+		"dockerfile": "./Dockerfile",
+		"context": "."
+	},
+	"name": "Kaninar's R devcontainer",
+	"image": "mcr.microsoft.com/devcontainers/base:bookworm",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"reditorsupport.r-syntax",
+				"reditorsupport.r",
+				"rdebugger.r-debugger",
+				"formulahendry.code-runner",
+				"mechatroner.rainbow-csv",
+				"tomoki1207.pdf"
+			]
+		}
+	}
+}
