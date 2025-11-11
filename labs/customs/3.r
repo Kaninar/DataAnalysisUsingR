@@ -1,17 +1,16 @@
-install.packages(c("kernlab", "randomForest", "rpart", "rpart.plot", "gmodels", "pROC"))
-library(kernlab) # датасет spam
-library(randomForest) # Random Forest
-library(rpart) # CART дерево
-library(rpart.plot) # визуализация дерева
-library(gmodels) # матрицы ошибок
-library(pROC) # ROC-кривые
+library(randomForest)
+library(rpart)
+library(rpart.plot)
+library(gmodels)
+library(pROC)
 
 # ---- Загрузка данных ----
-data(spam)
-data <- spam
-head(data)
-str(data)
-data$type <- factor(data$type) # целевая переменная: spam / nonspam
+data <- read.csv("Titanic-Dataset.csv", sep = ",")
+data$Survived <- as.factor(data$Survived)
+data$Cabin <- NULL
+data <- data[, c("Survived", "Pclass", "Sex", "Age", "SibSp", "Parch")]
+data <- na.omit(data)
+data[] <- lapply(data, function(x) if (is.character(x)) as.factor(x) else x)
 
 # ---- Разделение на train/test ----
 set.seed(123)
@@ -21,11 +20,11 @@ test_data <- data[-train_index, ]
 
 # ---- Random Forest ----
 forest <- randomForest(
-    formula = type ~ .,
-    data = train_data,
-    ntree = 500,
-    mtry = 10,
-    importance = TRUE
+  formula = Survived ~ .,
+  data = train_data,
+  ntree = 500,
+  mtry = 10,
+  importance = TRUE
 )
 print(forest)
 
@@ -33,8 +32,8 @@ print(forest)
 varImpPlot(forest)
 
 # ---- CART дерево ----
-tree <- rpart(type ~ ., data = train_data)
-rpart.plot(tree) # визуализация дерева
+tree <- rpart(Survived ~ ., data = train_data)
+rpart.plot(tree)
 
 # ---- Предсказания ----
 rf_predictions <- predict(forest, test_data, type = "class")
@@ -42,30 +41,30 @@ tree_predictions <- predict(tree, test_data, type = "class")
 
 # ---- Матрицы ошибок ----
 cat("\n📊 Random Forest confusion matrix:\n")
-CrossTable(x = rf_predictions, y = test_data$type, prop.chisq = FALSE)
+CrossTable(x = rf_predictions, y = test_data$Survived, prop.chisq = FALSE)
 
 cat("\n📊 CART Tree confusion matrix:\n")
-CrossTable(x = tree_predictions, y = test_data$type, prop.chisq = FALSE)
+CrossTable(x = tree_predictions, y = test_data$Survived, prop.chisq = FALSE)
 
 # ---- Accuracy ----
-rf_accuracy <- mean(rf_predictions == test_data$type)
-tree_accuracy <- mean(tree_predictions == test_data$type)
+rf_accuracy <- mean(rf_predictions == test_data$Survived)
+tree_accuracy <- mean(tree_predictions == test_data$Survived)
 
 cat("\n✅ Accuracy Random Forest:", round(rf_accuracy, 3))
 cat("\n✅ Accuracy CART Tree:", round(tree_accuracy, 3))
 
 # ---- ROC-кривые ----
-rf_probs <- predict(forest, test_data, type = "prob")[, "spam"]
-tree_probs <- predict(tree, test_data, type = "prob")[, "spam"]
+rf_probs <- predict(forest, test_data, type = "prob")[, 1]
+tree_probs <- predict(tree, test_data, type = "prob")[, 1]
 
-rf_roc <- roc(test_data$type, rf_probs, levels = c("nonspam", "spam"))
-tree_roc <- roc(test_data$type, tree_probs, levels = c("nonspam", "spam"))
+rf_roc <- roc(test_data$Survived, rf_probs, levels = c(0, 1))
+tree_roc <- roc(test_data$Survived, tree_probs, levels = c(0, 1))
 
 plot(rf_roc, col = "blue", lwd = 2, main = "ROC-кривые: Random Forest vs CART")
 plot(tree_roc, col = "red", lwd = 2, add = TRUE)
 legend("bottomright",
-    legend = c("Random Forest", "CART Tree"),
-    col = c("blue", "red"), lwd = 2
+  legend = c("Random Forest", "CART Tree"),
+  col = c("blue", "red"), lwd = 2
 )
 
 cat("\nAUC Random Forest:", auc(rf_roc))

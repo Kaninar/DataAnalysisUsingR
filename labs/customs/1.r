@@ -1,16 +1,19 @@
-install.packages("gbm")
-install.packages("ggplot2")
 library(caret)
 library(gbm)
-library(kernlab)
-data(spam, package = "kernlab")
-spam$label <- ifelse(spam$type == "spam", 1, 0)
+library(dplyr)
+
+data <- read.csv("Titanic-Dataset.csv", sep = ",")
+data <- data[, c("Survived", "Pclass", "Sex", "Age", "SibSp", "Parch")]
+data <- na.omit(data)
+data[] <- lapply(data, function(x) if (is.character(x)) as.factor(x) else x)
+
 set.seed(123)
-trainIndex <- createDataPartition(spam$label, p = 0.7, list = FALSE)
-train <- spam[trainIndex, ]
-test <- spam[-trainIndex, ]
+trainIndex <- createDataPartition(data$Survived, p = 0.7, list = FALSE)
+train <- data[trainIndex, ]
+test <- data[-trainIndex, ]
+
 gbm_model <- gbm(
-    formula = label ~ . - type,
+    formula = Survived ~ .,
     distribution = "bernoulli",
     data = train,
     n.trees = 200,
@@ -20,9 +23,12 @@ gbm_model <- gbm(
     cv.folds = 5,
     verbose = FALSE
 )
+
 best_iter <- gbm.perf(gbm_model, method = "cv")
 cat("Оптимальное число деревьев:", best_iter, "\n")
+
 pred_probs <- predict(gbm_model, newdata = test, n.trees = best_iter, type = "response")
-pred_class <- ifelse(pred_probs > 0.5, "spam", "nonspam")
-conf_mat <- confusionMatrix(as.factor(pred_class), as.factor(test$type))
+pred_class <- ifelse(pred_probs > 0.5, "yes", "no")
+
+conf_mat <- confusionMatrix(as.factor(pred_class), as.factor(ifelse(test$Survived == 1, "yes", "no")))
 print(conf_mat)

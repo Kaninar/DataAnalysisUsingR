@@ -31,7 +31,7 @@ corpus <- tm_map(corpus, removeNumbers) # Remove numbers
 corpus <- tm_map(corpus, removeWords, stopwords("english")) # Remove common English stopwords
 corpus <- tm_map(corpus, stripWhitespace)
 corpus <- tm_map(corpus, stemDocument) # todo поменять местами
-df$Text = lemmatize_words(sapply(corpus, as.character))
+df$Text <- lemmatize_words(sapply(corpus, as.character))
 
 dtmDataFrame <- DocumentTermMatrix(Corpus(VectorSource(df$Text)))
 dtmDataFrame <- removeSparseTerms(dtmDataFrame, 0.95)
@@ -51,7 +51,7 @@ round(prop.table(table(mixed$Label)) * 100, digits = 1)
 trainData <- mixed[1:trainSize, ]
 library(ROSE)
 set.seed(183)
-trainData <- ovun.sample(Label ~ ., data = trainData, method = "both", p=0.5)$data
+trainData <- ovun.sample(Label ~ ., data = trainData, method = "both", p = 0.5)$data
 round(prop.table(table(trainData$Label)) * 100, digits = 1)
 testData <- mixed[(trainSize + 1):n, ]
 
